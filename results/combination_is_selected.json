@@ -1,0 +1,140 @@
+{
+ "family": "combination_is_selected",
+ "trials": 8,
+ "best_params": [
+  1.0,
+  "invvol",
+  "ensemble_momentum,filtered_premium_nifty,lowvol_momentum,low_volatility,nifty_turn_of_month,overnight_index,rsi2_mean_reversion,short_straddle_nifty,short_strangle_banknifty,short_strangle_nifty,short_term_reversal,xs_momentum"
+ ],
+ "is": {
+  "n": 765,
+  "sharpe": 2.8421189613893603,
+  "cagr": 0.142966086529434,
+  "vol": 0.04742470034912617,
+  "mdd": -0.03710457016479918,
+  "calmar": 3.853058690464627,
+  "total": 0.5002811502117892,
+  "t": 4.951909502579208,
+  "hit": 0.6313725490196078,
+  "skew": -0.8815938157698986,
+  "kurt": 8.82672379726389
+ },
+ "oos": {
+  "n": 547,
+  "sharpe": -0.2812524053098853,
+  "cagr": -0.012862808302334883,
+  "vol": 0.04277921559250178,
+  "mdd": -0.06907460008825728,
+  "calmar": -0.18621618201046333,
+  "total": -0.027710406782240904,
+  "t": -0.4143712715575996,
+  "hit": 0.506398537477148,
+  "skew": -0.4507125426327766,
+  "kurt": 6.608147583729274
+ },
+ "dsr_is": 0.9999519760904472,
+ "neighbour_oos_sharpe_median": NaN,
+ "active_is": null,
+ "active_oos": null,
+ "bench_oos": null,
+ "oos_trades": null,
+ "checks": {
+  "oos_sharpe>=0.8": false,
+  "oos_cagr>6%": false,
+  "is_dsr>=0.90": true,
+  "neighbours_oos_sharpe>0.5": null,
+  "enough_oos": true
+ },
+ "verdict": "FAIL",
+ "all": [
+  {
+   "params": [
+    0.5,
+    "equal",
+    "ensemble_momentum,ensemble_reversal,filtered_premium_nifty,gap_fade_follow,iron_fly_banknifty,lowvol_momentum,low_volatility,near_52w_high,nifty_trend,nifty_turn_of_month,overnight_index,rsi2_mean_reversion,short_straddle_banknifty,short_straddle_nifty,short_strangle_banknifty,short_strangle_nifty,short_term_reversal,trend_day_continuation,xs_momentum"
+   ],
+   "is_sharpe": 2.200718997226801,
+   "oos_sharpe": -0.31572660240439415,
+   "is_cagr": 0.19508886730958297,
+   "oos_cagr": -0.02511053646240413
+  },
+  {
+   "params": [
+    0.5,
+    "invvol",
+    "ensemble_momentum,ensemble_reversal,filtered_premium_nifty,gap_fade_follow,iron_fly_banknifty,lowvol_momentum,low_volatility,near_52w_high,nifty_trend,nifty_turn_of_month,overnight_index,rsi2_mean_reversion,short_straddle_banknifty,short_straddle_nifty,short_strangle_banknifty,short_strangle_nifty,short_term_reversal,trend_day_continuation,xs_momentum"
+   ],
+   "is_sharpe": 2.728694785357486,
+   "oos_sharpe": -0.4252832271347807,
+   "is_cagr": 0.10099497553953585,
+   "oos_cagr": -0.013914071499891212
+  },
+  {
+   "params": [
+    0.8,
+    "equal",
+    "ensemble_momentum,filtered_premium_nifty,lowvol_momentum,low_volatility,near_52w_high,nifty_trend,nifty_turn_of_month,overnight_index,rsi2_mean_reversion,short_straddle_banknifty,short_straddle_nifty,short_strangle_banknifty,short_strangle_nifty,short_term_reversal,xs_momentum"
+   ],
+   "is_sharpe": 2.2019601535499556,
+   "oos_sharpe": -0.19796408773251548,
+   "is_cagr": 0.22310452524868518,
+   "oos_cagr": -0.018270032108959944
+  },
+  {
+   "params": [
+    0.8,
+    "invvol",
+    "ensemble_momentum,filtered_premium_nifty,lowvol_momentum,low_volatility,near_52w_high,nifty_trend,nifty_turn_of_month,overnight_index,rsi2_mean_reversion,short_straddle_banknifty,short_straddle_nifty,short_strangle_banknifty,short_strangle_nifty,short_term_reversal,xs_momentum"
+   ],
+   "is_sharpe": 2.6412672280517495,
+   "oos_sharpe": -0.304498415874771,
+   "is_cagr": 0.13191374379384513,
+   "oos_cagr": -0.013349868695867961
+  },
+  {
+   "params": [
+    1.0,
+    "equal",
+    "ensemble_momentum,filtered_premium_nifty,lowvol_momentum,low_volatility,nifty_turn_of_month,overnight_index,rsi2_mean_reversion,short_straddle_nifty,short_strangle_banknifty,short_strangle_nifty,short_term_reversal,xs_momentum"
+   ],
+   "is_sharpe": 2.322388021826026,
+   "oos_sharpe": -0.18809723829356698,
+   "is_cagr": 0.25078517792852195,
+   "oos_cagr": -0.018592319233387555
+  },
+  {
+   "params": [
+    1.0,
+    "invvol",
+    "ensemble_momentum,filtered_premium_nifty,lowvol_momentum,low_volatility,nifty_turn_of_month,overnight_index,rsi2_mean_reversion,short_straddle_nifty,short_strangle_banknifty,short_strangle_nifty,short_term_reversal,xs_momentum"
+   ],
+   "is_sharpe": 2.8421189613893603,
+   "oos_sharpe": -0.2812524053098853,
+   "is_cagr": 0.142966086529434,
+   "oos_cagr": -0.012862808302334883
+  },
+  {
+   "params": [
+    1.3,
+    "equal",
+    "ensemble_momentum,lowvol_momentum,low_volatility,nifty_turn_of_month,overnight_index,short_straddle_nifty,xs_momentum"
+   ],
+   "is_sharpe": 2.3276809989326686,
+   "oos_sharpe": -0.23614021993813136,
+   "is_cagr": 0.3230280429400991,
+   "oos_cagr": -0.02827364262177834
+  },
+  {
+   "params": [
+    1.3,
+    "invvol",
+    "ensemble_momentum,lowvol_momentum,low_volatility,nifty_turn_of_month,overnight_index,short_straddle_nifty,xs_momentum"
+   ],
+   "is_sharpe": 2.6273545099020157,
+   "oos_sharpe": -0.32053848135434404,
+   "is_cagr": 0.22546074618805645,
+   "oos_cagr": -0.022978204831804794
+  }
+ ],
+ "at": "2026-12-05T17:09:33"
+}

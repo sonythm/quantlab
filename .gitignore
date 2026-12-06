@@ -1,0 +1,5 @@
+# market data (257 MB, re-downloadable; Kite/NSE/Yahoo terms) stays local
+data/
+__pycache__/
+*.pyc
+*.log
