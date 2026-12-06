@@ -29,7 +29,7 @@ def fam_overnight():
             ok = d.dow.shift(1).isin(days)
             if flt == "trend200": ok &= (d.c.shift(1) > d.ma200.shift(1))
             if flt == "trend100": ok &= (d.c.shift(1) > d.ma100.shift(1))
-            r = (d.gap * ok - ok * COST).fillna(0.0)
+            r = (d.gap * ok - ok * (COST + ql.futures_stt_extra(d.index))).fillna(0.0)
             runs[(sym, sn, flt)] = r
             trades[(sym, sn, flt)] = int(ok[d.index >= SP.oos_start].sum())
     print("IS day ranking (NIFTY):", dict(zip(idx_df('NIFTY-50').loc[:SP.is_end].groupby('dow').gap.mean().sort_values(ascending=False).index, [1,2,3,4,5])))

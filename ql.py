@@ -42,9 +42,18 @@ COSTS = {
 }
 
 
-def futures_cost(d: str) -> float:
-    """Index-futures round trip by date: sell STT 0.02% -> 0.05% from 2026-04-01 (Budget 2026)."""
-    return 0.00075 if str(d)[:10] >= "2026-04-01" else COSTS["index_futures"]
+def futures_cost(d):
+    """Index-futures round trip by date: sell STT 0.02% -> 0.05% from 2026-04-01 (Budget 2026).
+    d: one date (str / Timestamp) -> float, or a sequence / Index of dates -> numpy array."""
+    if isinstance(d, (str, datetime)):
+        return 0.00075 if str(d)[:10] >= "2026-04-01" else COSTS["index_futures"]
+    return np.where(pd.to_datetime(pd.Index(d)) >= pd.Timestamp("2026-04-01"), 0.00075, COSTS["index_futures"])
+
+
+def futures_stt_extra(d):
+    """Extra round-trip cost from the 2026 futures STT rise (0 before 2026-04-01). Families that model futures
+    with a flat cost add this, so their 2026 trades carry the new STT."""
+    return futures_cost(d) - COSTS["index_futures"]
 
 
 def option_cost_per_leg(premium_entry: float, premium_exit: float, d: str, qty_lot: int = 75, is_short: bool | None = None) -> float:

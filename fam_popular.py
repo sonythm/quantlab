@@ -35,7 +35,7 @@ def fam_daily_popular():
             sigs[(name, 0, 0, 0)] = cond.astype(float)
         for k, sg in sigs.items():
             if k[0] in ("nr7", "inside"):   # direction = prior-day close vs open; hold one day
-                r_ = np.where(sg.shift(1).fillna(0) > 0, np.sign(d.c.shift(1) - d.o.shift(1)) * (d.c / d.o - 1) - 2 * FF.SIDE, 0.0)
+                r_ = np.where(sg.shift(1).fillna(0) > 0, np.sign(d.c.shift(1) - d.o.shift(1)) * (d.c / d.o - 1) - (2 * FF.SIDE + ql.futures_stt_extra(d.index)), 0.0)
                 r = pd.Series(r_, index=d.index).fillna(0.0); t = int((sg > 0).sum())
             else:
                 r, t = FF.run_pos(d, sg)
@@ -65,12 +65,12 @@ def fam_camarilla():
                     if pos != 0: nt += 1; start = m + 1
                     continue
                 if m < start: continue
-                if pos == 1 and l[i, m] <= sl: pnl[i] = min(sl, o[i, m]) / entry - 1 - CI; pos = 9; break
-                if pos == -1 and h[i, m] >= sl: pnl[i] = entry / max(sl, o[i, m]) - 1 - CI; pos = 9; break
-                if pos == 1 and h[i, m] >= tgt: pnl[i] = tgt / entry - 1 - CI; pos = 9; break
-                if pos == -1 and l[i, m] <= tgt: pnl[i] = entry / tgt - 1 - CI; pos = 9; break
+                if pos == 1 and l[i, m] <= sl: pnl[i] = min(sl, o[i, m]) / entry - 1 - FI.COST_D[sym][i]; pos = 9; break
+                if pos == -1 and h[i, m] >= sl: pnl[i] = entry / max(sl, o[i, m]) - 1 - FI.COST_D[sym][i]; pos = 9; break
+                if pos == 1 and h[i, m] >= tgt: pnl[i] = tgt / entry - 1 - FI.COST_D[sym][i]; pos = 9; break
+                if pos == -1 and l[i, m] <= tgt: pnl[i] = entry / tgt - 1 - FI.COST_D[sym][i]; pos = 9; break
             if pos in (1, -1):
-                x = c[i, FI.EXIT_MIN - 1]; pnl[i] = (x / entry - 1 if pos == 1 else entry / x - 1) - CI
+                x = c[i, FI.EXIT_MIN - 1]; pnl[i] = (x / entry - 1 if pos == 1 else entry / x - 1) - FI.COST_D[sym][i]
         r = FI.series(days, pnl); runs[(sym, mode, rr)] = r; trades[(sym, mode, rr)] = int(nt * (r.index >= SP_I.oos_start).mean())
     return ql.evaluate_family("camarilla_pivots", runs, SP_I, oos_trades=trades)
 
@@ -89,8 +89,8 @@ def fam_supertrend15():
             pos = dirn[0]; e = o2[i, 1]    # enter at 2nd bar open following the first bar's signal
             for b in range(1, B - 1):
                 if dirn[b] != pos:        # flip at close of bar b -> switch at open of b+1
-                    x = o2[i, b + 1]; tot += pos * (x / e - 1) - CI; pos = dirn[b]; e = x; trades_i += 1
-            x = c2[i, B - 1]; tot += pos * (x / e - 1) - CI
+                    x = o2[i, b + 1]; tot += pos * (x / e - 1) - FI.COST_D[sym][i]; pos = dirn[b]; e = x; trades_i += 1
+            x = c2[i, B - 1]; tot += pos * (x / e - 1) - FI.COST_D[sym][i]
             pnl[i] = tot
         r = FI.series(days, pnl); runs[(sym, n, m)] = r; trades[(sym, n, m)] = int(nd * (r.index >= SP_I.oos_start).mean())
     return ql.evaluate_family("supertrend_15min_intraday", runs, SP_I, oos_trades=trades)

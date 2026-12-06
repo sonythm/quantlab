@@ -32,7 +32,7 @@
   "kurt": 5.340252755497121
  },
  "dsr_is": 0.36424712055582964,
- "neighbour_oos_sharpe_median": NaN,
+ "neighbour_oos_sharpe_median": -0.3036226112518905,
  "active_is": {
   "n": 1565,
   "sharpe": -0.09501670816107223,
@@ -79,7 +79,7 @@
   "oos_sharpe>=0.8": true,
   "oos_cagr>6%": true,
   "is_dsr>=0.90": false,
-  "neighbours_oos_sharpe>0.5": null,
+  "neighbours_oos_sharpe>0.5": false,
   "enough_oos": true
  },
  "verdict": "FAIL",
@@ -145,5 +145,5 @@
    "oos_cagr": 0.23429386897431015
   }
  ],
- "at": "2026-12-05T22:40:30"
+ "at": "2026-12-06T12:28:57"
 }

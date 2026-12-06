@@ -52,6 +52,7 @@ def fam_flow(X):
     runs, trades, axes = {}, {}, None
     nxt_oc = (X.c / X.o - 1)                     # day t+1 open->close, aligned to day t+1
     nxt_oo = (X.o.shift(-1) / X.o - 1)           # open t+1 -> open t+2 ... aligned to t+1 below
+    cost = COST + ql.futures_stt_extra(X.index)          # + 2026 futures STT
     axes = [FEATS, ["level", "change5"], [60, 120, 250], [0.5, 1.0], ["follow", "fade"], ["oc", "oo"]]
     for f, how, w, th, mode, hold in itertools.product(*axes):
         s = X[f].astype(float)
@@ -60,7 +61,7 @@ def fam_flow(X):
         sig = np.where(z > th, 1, np.where(z < -th, -1, 0)) * (1 if mode == "follow" else -1)
         sig = pd.Series(sig, index=X.index).shift(1)           # known after day t, trade day t+1
         gross = nxt_oc if hold == "oc" else (X.o.shift(-1) / X.o - 1)
-        r = (sig * gross - (sig.abs() * COST)).fillna(0.0)
+        r = (sig * gross - (sig.abs() * cost)).fillna(0.0)
         runs[(f, how, w, th, mode, hold)] = r
         trades[(f, how, w, th, mode, hold)] = int(sig.abs()[X.index >= SP.oos_start].sum())
     return ql.evaluate_family("fii_oi_flow", runs, SP, neighbours=ql.neighbours_grid(axes), oos_trades=trades, min_oos_obs=100)

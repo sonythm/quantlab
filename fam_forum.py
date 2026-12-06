@@ -43,7 +43,7 @@ def run_pos(d, pos):
     # align: row u uses decision from u-1 (new_dec) and prior holding (decision from u-2)
     dec = pos.shift(1).fillna(0); hold = pos.shift(2).fillna(0)
     gross = hold * (d.o / d.c.shift(1) - 1) + dec * (d.c / d.o - 1)
-    cost = (dec - hold).abs() * SIDE
+    cost = (dec - hold).abs() * (SIDE + ql.futures_stt_extra(d.index) / 2)   # + 2026 futures STT
     return (gross - cost).fillna(0.0), int(((dec - hold).abs() > 0).sum())
 
 def fam_trend_systems():
@@ -98,7 +98,7 @@ def fam_pairs():
                 dec, hold = pos.shift(1).fillna(0), pos.shift(2).fillna(0)
                 spread_ret = fut[a].diff() - beta * fut[b].diff()   # log-return spread (approx, per unit of gross 1+beta)
                 gross = dec * spread_ret / (1 + abs(beta))
-                cost = (dec - hold).abs() * PAIR_COST * 2 / 2 / (1 + abs(beta))
+                cost = (dec - hold).abs() * (PAIR_COST + ql.futures_stt_extra(fut.index)) * 2 / 2 / (1 + abs(beta))
                 pnl.iloc[t0:t1] += ((gross - cost).fillna(0.0) / K).values
             t0 = t1
         runs[(form, K, ez)] = pnl

@@ -177,7 +177,7 @@ def index_series(pos: pd.Series, cost=IDX_COST) -> pd.Series:
     r = NIFTY.pct_change().fillna(0.0)
     pos = pos.reindex(NIFTY.index).fillna(0.0)
     w = pos.shift(1).fillna(0.0)
-    return w * r - (w - w.shift(1).fillna(0.0)).abs() * cost / 2
+    return w * r - (w - w.shift(1).fillna(0.0)).abs() * (cost + ql.futures_stt_extra(r.index)) / 2   # + 2026 futures STT
 
 
 def fam_index_trend():

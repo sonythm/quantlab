@@ -50,6 +50,7 @@ def load(sym: str):
 
 DATA = {s: load(s) for s in ("NIFTY", "BANKNIFTY")}
 EXIT_MIN = 15 * 60 + 20 - (9 * 60 + 15)  # 15:20 -> 365
+COST_D = {s: COST + ql.futures_stt_extra(d) for s, (d, _, _) in DATA.items()}   # per-day cost incl. 2026 futures STT
 
 
 def series(days, pnl):
@@ -58,6 +59,7 @@ def series(days, pnl):
 
 def orb(sym, M, stop, direction):
     days, a, pc = DATA[sym]
+    cst = COST_D[sym]
     o, h, l, c = a["open"], a["high"], a["low"], a["close"]
     n = len(days)
     pnl = np.zeros(n)
@@ -88,17 +90,17 @@ def orb(sym, M, stop, direction):
             # in position: check stop on this bar (from the entry bar onward)
             if pos == 1 and l[i, m] <= sl:
                 px = min(sl, o[i, m])
-                pnl[i] = px / entry - 1 - COST
+                pnl[i] = px / entry - 1 - cst[i]
                 pos = 9
                 break
             if pos == -1 and h[i, m] >= sl:
                 px = max(sl, o[i, m])
-                pnl[i] = entry / px - 1 - COST
+                pnl[i] = entry / px - 1 - cst[i]
                 pos = 9
                 break
         if pos in (1, -1):
             px = c[i, EXIT_MIN - 1]
-            pnl[i] = (px / entry - 1 if pos == 1 else entry / px - 1) - COST
+            pnl[i] = (px / entry - 1 if pos == 1 else entry / px - 1) - cst[i]
     return series(days, pnl), trades
 
 
@@ -117,12 +119,13 @@ def fam_gap():
     runs, trades = {}, {}
     for sym, g, mode, hold in itertools.product(*axes):
         days, a, pc = DATA[sym]
+        cst = COST_D[sym]
         o, c = a["open"], a["close"]
         gap = (o[:, 0] / pc - 1) * 100
         sig = np.where(np.abs(gap) >= g, np.sign(gap), 0) * (-1 if mode == "fade" else 1)
         entry = o[:, 1]
         ex = c[:, min(1 + hold, EXIT_MIN) - 1]
-        pnl = np.where(sig != 0, sig * (ex / entry - 1) - COST, 0.0)
+        pnl = np.where(sig != 0, sig * (ex / entry - 1) - cst, 0.0)
         pnl = np.nan_to_num(pnl)
         r = series(days, pnl)
         runs[(sym, g, mode, hold)] = r
@@ -136,11 +139,12 @@ def fam_intraday_momentum():
     runs, trades = {}, {}
     for sym, fw, lw, th in itertools.product(*axes):
         days, a, pc = DATA[sym]
+        cst = COST_D[sym]
         o, c = a["open"], a["close"]
         r1 = (c[:, fw - 1] / pc - 1) * 100
         sig = np.where(np.abs(r1) > th, np.sign(r1), 0)
         ent_m = EXIT_MIN - lw
-        pnl = np.nan_to_num(np.where(sig != 0, sig * (c[:, EXIT_MIN - 1] / o[:, ent_m] - 1) - COST, 0.0))
+        pnl = np.nan_to_num(np.where(sig != 0, sig * (c[:, EXIT_MIN - 1] / o[:, ent_m] - 1) - cst, 0.0))
         r = series(days, pnl)
         runs[(sym, fw, lw, th)] = r
         trades[(sym, fw, lw, th)] = int(((sig != 0) & (r.index >= SP.oos_start)).sum())
@@ -153,6 +157,7 @@ def fam_ma_reversion():
     runs, trades = {}, {}
     for sym, n, k, H in itertools.product(*axes):
         days, a, pc = DATA[sym]
+        cst = COST_D[sym]
         o, c = a["open"], a["close"]
         cs = pd.DataFrame(c)
         ma = cs.T.rolling(n).mean().T.values
@@ -175,7 +180,7 @@ def fam_ma_reversion():
                             break
                         j += 1
                     x = c[i, j]
-                    tot += side * (x / e - 1) - COST
+                    tot += side * (x / e - 1) - cst[i]
                     nt += 1
                     if i >= oos0:
                         oos_t += 1
@@ -195,6 +200,7 @@ def fam_trend_day():
     runs, trades = {}, {}
     for sym, T, x in itertools.product(*axes):
         days, a, pc = DATA[sym]
+        cst = COST_D[sym]
         o, h, l, c = a["open"], a["high"], a["low"], a["close"]
         hi, lo = h[:, :30].max(axis=1), l[:, :30].min(axis=1)
         p = c[:, T - 1]
@@ -209,7 +215,7 @@ def fam_trend_day():
                     out = min(sl, o[i, m]); break
                 if sig[i] < 0 and h[i, m] >= sl:
                     out = max(sl, o[i, m]); break
-            pnl[i] = sig[i] * (out / e - 1) - COST
+            pnl[i] = sig[i] * (out / e - 1) - cst[i]
         r = series(days, pnl)
         runs[(sym, T, x)] = r
         trades[(sym, T, x)] = int(((sig != 0) & (r.index >= SP.oos_start)).sum())
